@@ -1,0 +1,990 @@
+% =============================================================================
+% CampusOS — Smart Campus Management System
+% Project report for CSE 309: Advanced Java Programming
+% Format follows the Student Management System project-report template.
+%
+% Fill the team macros below, then compile:
+%   pdflatex CampusOS_Project_Report.tex
+%   pdflatex CampusOS_Project_Report.tex   % second pass for TOC/page numbers
+%
+% Optional screenshots: place PNG/JPG files in this folder (docs/report/)
+% using the filenames listed in Section 4.
+% =============================================================================
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{caption}
+\usepackage{tocloft}
+\usepackage{needspace}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist[itemize]{topsep=0.3em,itemsep=0.2em,leftmargin=1.4em}
+\setlist[enumerate]{topsep=0.3em,itemsep=0.2em,leftmargin=1.6em}
+
+\titleformat{\chapter}[hang]{\normalfont\bfseries\Large}{\thechapter.}{0.6em}{}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{-18pt}{12pt}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small CampusOS -- Smart Campus Management System}
+\fancyhead[R]{\small CSE 309}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  pdftitle={CampusOS -- Smart Campus Management System},
+  pdfauthor={Batch 7}
+}
+
+\lstdefinestyle{javacode}{
+  language=Java,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{gray!70!black},
+  stringstyle=\color{black},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=single,
+  framesep=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  tabsize=2,
+  captionpos=b
+}
+\lstdefinestyle{sqlcode}{
+  language=SQL,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{gray!70!black},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=single,
+  framesep=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  captionpos=b
+}
+\lstdefinestyle{plaincode}{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framesep=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  captionpos=b
+}
+\lstset{style=javacode}
+
+\renewcommand{\lstlistingname}{Listing}
+\captionsetup{font=small,labelfont=bf,justification=centering}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---------------------------------------------------------------------------
+% TEAM DETAILS -- edit these lines before submitting
+% ---------------------------------------------------------------------------
+\newcommand{\projtitle}{CampusOS -- Smart Campus Management System}
+\newcommand{\coursename}{Advanced Java Programming}
+\newcommand{\coursecode}{CSE 309}
+\newcommand{\academicyear}{2026--27}
+\newcommand{\deptname}{Department of Computer Science and Engineering}
+\newcommand{\collegename}{SRM University-AP, Andhra Pradesh}
+\newcommand{\batchno}{Batch 7}
+
+\newcommand{\memberone}{Ayush Kumar Saha}
+\newcommand{\rollone}{AP24110011695}
+\newcommand{\roleone}{Team lead, architecture, services and testing}
+
+\newcommand{\membertwo}{[Member 2 name]}
+\newcommand{\rolltwo}{[Roll No.]}
+\newcommand{\roletwo}{Database design, JDBC toolkit and DAOs}
+
+\newcommand{\memberthree}{[Member 3 name]}
+\newcommand{\rollthree}{[Roll No.]}
+\newcommand{\rolethree}{JavaFX UI: login, shell, dashboards}
+
+\newcommand{\memberfour}{[Member 4 name]}
+\newcommand{\rollfour}{[Roll No.]}
+\newcommand{\rolefour}{Booking, complaints and events modules}
+
+\newcommand{\memberfive}{[Member 5 name]}
+\newcommand{\rollfive}{[Roll No.]}
+\newcommand{\rolefive}{Analytics, audit logs, documentation and screenshots}
+
+% Helper: include a screenshot if the file exists, otherwise a labelled box.
+\newcommand{\figshot}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{#2}{%
+      \includegraphics[width=0.92\textwidth,keepaspectratio]{#2}%
+    }{%
+      \fbox{\begin{minipage}[c][0.28\textheight][c]{0.92\textwidth}
+        \centering\textit{[Insert screenshot here]}\\[0.4em]
+        \texttt{#2}
+      \end{minipage}}%
+    }
+    \caption{#3}
+    \label{#1}
+  \end{figure}
+}
+
+\begin{document}
+
+% ===========================================================================
+% COVER PAGE  (matches Student Management report layout)
+% ===========================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.4cm}
+
+{\Large\bfseries A PROJECT REPORT ON}\\[1.4em]
+{\LARGE\bfseries CAMPUSOS}\\[0.35em]
+{\Large\bfseries SMART CAMPUS MANAGEMENT SYSTEM}\\[1.1em]
+{\large Using JavaFX, JDBC and MySQL}\\[1.8em]
+
+Submitted in partial fulfilment of the requirements for the course\\[0.4em]
+{\large\bfseries \coursename\ (\coursecode)}\\[1.8em]
+
+Submitted by\\[0.8em]
+\begin{tabular}{l@{\hspace{1.2em}}c@{\hspace{1.2em}}l}
+\memberone  & -- & \rollone  \\
+\membertwo  & -- & \rolltwo  \\
+\memberthree & -- & \rollthree \\
+\memberfour & -- & \rollfour \\
+\memberfive & -- & \rollfive \\
+\end{tabular}\\[1.6em]
+
+{\large\bfseries \deptname}\\[0.35em]
+{\large \collegename}\\[1.4em]
+Academic Year \academicyear\\[0.4em]
+\batchno
+
+\vfill
+{\small Neerukonda, Mangalagiri, Andhra Pradesh -- 522240}
+\end{titlepage}
+
+% ===========================================================================
+\tableofcontents
+\clearpage
+
+% ===========================================================================
+\chapter*{Team Members}
+\addcontentsline{toc}{chapter}{Team Members}
+\thispagestyle{fancy}
+
+\begin{tabularx}{\textwidth}{C{1.2cm} L{4.4cm} L{3.6cm} X}
+\toprule
+\textbf{S.\ No.} & \textbf{Name} & \textbf{Roll / Register No.} & \textbf{Role} \\
+\midrule
+1 & \memberone   & \rollone   & \roleone   \\
+2 & \membertwo   & \rolltwo   & \roletwo   \\
+3 & \memberthree & \rollthree & \rolethree \\
+4 & \memberfour  & \rollfour  & \rolefour  \\
+5 & \memberfive  & \rollfive  & \rolefive  \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.4em}
+{\small Delete unused rows for a smaller team. Merge leftover work into remaining members.}
+
+\section*{Technologies Used}
+\addcontentsline{toc}{section}{Technologies Used}
+
+\begin{tabularx}{\textwidth}{L{3.6cm} X}
+\toprule
+\textbf{Component} & \textbf{Technology} \\
+\midrule
+Language & Java 21 (LTS) \\
+User interface & JavaFX 21 (FXML + CSS, Scene Builder compatible) \\
+Database & MySQL 8.0 (InnoDB) \\
+Connectivity & JDBC with MySQL Connector/J 8.4 \\
+Security & jBCrypt 0.4 (salted password hashing) \\
+Build tool & Apache Maven 3.9+ \\
+Testing & JUnit 5.10 \\
+Architecture & Presentation -- Service -- DAO -- Persistence \\
+IDE & IntelliJ IDEA / Eclipse / VS Code \\
+\bottomrule
+\end{tabularx}
+
+\section*{Hardware and Software Requirements}
+\addcontentsline{toc}{section}{Hardware and Software Requirements}
+
+\begin{tabularx}{\textwidth}{L{3.6cm} X}
+\toprule
+\textbf{Requirement} & \textbf{Minimum} \\
+\midrule
+Processor & Intel Core i3 or equivalent \\
+RAM & 8 GB recommended (4 GB minimum) \\
+Storage & 1 GB free \\
+Operating system & Windows 10 / 11, Ubuntu or macOS \\
+Software & JDK 21, Maven 3.9+, MySQL Server 8.0, MySQL Connector/J (via Maven) \\
+Optional & Scene Builder (FXML editing), MySQL Workbench \\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+
+% ===========================================================================
+\chapter{Introduction}
+
+CampusOS -- Smart Campus Management System is a Java desktop application that
+puts everyday campus operations into one window. User accounts, departments,
+classroom and lab bookings, maintenance complaints, campus events and live
+reports all sit on the same MySQL database instead of spreadsheets, paper
+registers and untracked email threads.
+
+The application serves three roles -- Administrator, Faculty and Student --
+with a dedicated dashboard for each. As a \coursecode\ project it shows Java
+OOP, JavaFX FXML/CSS and event handling, JDBC with \texttt{PreparedStatement},
+relational modelling (joins, aggregates, transactions, generated keys), BCrypt
+password hashing and automated JUnit 5 tests.
+
+\section{Problem Statement}
+
+Campus offices still keep bookings in shared sheets, complaints in inboxes and
+event lists in posters or group chats. Double-booking a hall is easy, a
+complaint has no reliable status, and event seats fill up twice when two
+students click Register together. There is no single login, no audit trail and
+no live numbers for administrators.
+
+CampusOS is a standalone desktop system that keeps one source of truth in
+MySQL, enforces role-based access, and runs booking and registration checks
+inside transactions so concurrent users cannot corrupt the data.
+
+\section{Objectives}
+
+\begin{enumerate}
+  \item Provide secure login for Administrator, Faculty and Student, with
+        BCrypt password hashing and student self-registration.
+  \item Let administrators manage departments and user accounts, including
+        soft-delete (deactivation) so history is not lost.
+  \item Allow students and faculty to book classrooms, labs and halls without
+        overlapping slots, using a transactional overlap check and
+        \texttt{SELECT ... FOR UPDATE}.
+  \item Track complaints through
+        SUBMITTED $\rightarrow$ ASSIGNED $\rightarrow$ IN\_PROGRESS
+        $\rightarrow$ RESOLVED $\rightarrow$ CLOSED, with an append-only
+        history of every change.
+  \item Publish campus events, register participants before the deadline,
+        block duplicates and over-capacity sign-ups, and record attendance.
+  \item Show live SQL-backed KPIs and charts, export CSV reports, and keep
+        an audit log of important actions.
+  \item Keep the JavaFX interface responsive by running all database work on
+        background threads.
+  \item Apply OOP, interfaces, encapsulation, exception handling, JDBC and
+        event-driven GUI programming, and verify the rule classes with JUnit 5.
+\end{enumerate}
+
+\section{Scope}
+
+CampusOS is a desktop application for one institution. It covers
+authentication, departments and users, resource booking, complaints, events,
+analytics and audit logs. Web or mobile clients, fee payment, attendance
+registers, hostel allotment and a public website are outside this version and
+are listed as future work in the conclusion.
+
+\clearpage
+
+% ===========================================================================
+\chapter{Application Workflow and Functionality}
+
+After login, every screen talks only to a service class. Services talk to DAOs.
+DAOs talk to MySQL. Controllers never run SQL. That split is what let the team
+build UI, rules and persistence in parallel.
+
+\section{System Architecture}
+
+CampusOS uses four layers:
+
+\begin{itemize}
+  \item \textbf{Presentation (JavaFX):} FXML views and controllers for
+        dashboards, tables, dialogs and charts. Controllers call services
+        through \texttt{Bg.run(...)} so the UI thread never waits on JDBC.
+  \item \textbf{Service and rules:} \texttt{AuthService},
+        \texttt{BookingService}, \texttt{ComplaintService},
+        \texttt{EventService}, \texttt{AnalyticsService} and pure rule classes
+        (\texttt{BookingRules}, \texttt{ComplaintRules}, \texttt{EventRules}).
+        Role checks and transactions live here.
+  \item \textbf{Data access:} \texttt{Db} / \texttt{Sql} plus DAO classes
+        (\texttt{UserDAO}, \texttt{BookingDAO}, \texttt{ComplaintDAO},
+        \texttt{EventDAO}, \ldots). Every query uses a
+        \texttt{PreparedStatement}.
+  \item \textbf{Persistence:} MySQL 8.0 InnoDB database
+        \texttt{campusos\_db} with nine normalised tables, foreign keys,
+        unique indexes and check constraints.
+\end{itemize}
+
+The dependency rule is
+\texttt{controller $\rightarrow$ service $\rightarrow$ dao $\rightarrow$ JDBC $\rightarrow$ MySQL}.
+Controllers do not import \texttt{java.sql}. DAOs do not import JavaFX.
+Authorisation cannot be skipped from the UI.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=7pt, font=\small,
+              minimum width=12.4cm},
+  arr/.style={-{Latex}, thick}
+]
+\node[box, fill=gray!12] (p) {\textbf{Presentation}\\JavaFX FXML views + controllers (event handling, tables, charts)};
+\node[box, fill=gray!8, below=0.35cm of p] (s) {\textbf{Service}\\Auth, Booking, Complaint, Event, Analytics + pure rule classes};
+\node[box, fill=gray!12, below=0.35cm of s] (d) {\textbf{DAO / JDBC}\\\texttt{Db.withTransaction}, \texttt{Sql}, PreparedStatements only};
+\node[box, fill=gray!8, below=0.35cm of d] (m) {\textbf{MySQL 8.0 InnoDB}\\\texttt{campusos\_db} -- 9 tables, FKs, unique keys, row locks};
+\draw[arr] (p) -- (s);
+\draw[arr] (s) -- (d);
+\draw[arr] (d) -- (m);
+\end{tikzpicture}
+\caption{CampusOS layered system architecture}
+\label{fig:arch}
+\end{figure}
+
+\section{Workflow}
+
+\begin{enumerate}
+  \item The user runs \texttt{com.campusos.Launcher}, which starts
+        \texttt{Main} and opens the login window.
+  \item \texttt{DatabaseConfig} reads credentials from environment variables
+        or \texttt{config/db.properties}. A missing file stops startup with a
+        clear dialog.
+  \item The user signs in, or a student opens Create an account.
+        \texttt{AuthService} checks the BCrypt hash (or inserts a new student
+        with role forced to STUDENT).
+  \item Wrong credentials stay on the login screen. A deactivated account is
+        rejected. A valid login opens the shell window with a role-specific
+        sidebar.
+  \item Each dashboard loads KPIs, tables and charts on a background thread
+        via \texttt{Bg.run(...)}.
+  \item Booking, event registration and complaint transitions run inside
+        \texttt{Db.withTransaction(...)}. Booking and registration lock the
+        resource or event row with \texttt{SELECT ... FOR UPDATE}.
+  \item Invalid input or a conflict shows a dialog; the transaction rolls
+        back and nothing is saved.
+  \item Successful writes append an \texttt{audit\_logs} row (and a
+        \texttt{complaint\_updates} row for ticket changes).
+  \item Administrators can export tables to CSV. Logout closes the shell and
+        returns to login.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  n/.style={draw, rounded corners=2pt, align=center, inner sep=5pt, font=\small, minimum width=3.3cm},
+  arr/.style={-{Latex}, thick}
+]
+\node[n] (start) {Launcher / Main};
+\node[n, right=0.7cm of start] (login) {Login / Register};
+\node[n, right=0.7cm of login] (auth) {AuthService};
+\node[n, below=0.7cm of auth] (shell) {Role shell};
+\node[n, below=0.7cm of login] (fail) {Error dialog};
+\node[n, below=0.7cm of start] (work) {Service + DAO\\transaction};
+\node[n, below=0.7cm of work] (db) {MySQL commit\\or rollback};
+\draw[arr] (start) -- (login);
+\draw[arr] (login) -- (auth);
+\draw[arr] (auth) -- (shell);
+\draw[arr] (auth) -- (fail);
+\draw[arr] (shell) -- (work);
+\draw[arr] (work) -- (db);
+\end{tikzpicture}
+\caption{Application workflow}
+\label{fig:workflow}
+\end{figure}
+
+A failed login loops back to the login screen. Invalid form input never
+reaches the database. A booking overlap or a full event rolls the transaction
+back and leaves existing rows unchanged.
+
+\section{Modules and Functionality}
+
+\begin{tabularx}{\textwidth}{L{3.3cm} X L{4.1cm}}
+\toprule
+\textbf{Module} & \textbf{Functionality} & \textbf{Main classes} \\
+\midrule
+Login and registration
+  & BCrypt login; student self-registration; unique email and student ID
+  & \texttt{LoginController}, \texttt{AuthService}, \texttt{PasswordHasher} \\
+User and department
+  & Admin CRUD, soft-delete, profile and password change
+  & \texttt{UserService}, \texttt{DepartmentService} \\
+Resource booking
+  & Browse rooms/labs; request a slot; admin approve/reject; overlap guard
+  & \texttt{BookingService}, \texttt{BookingRules}, \texttt{BookingDAO} \\
+Complaints
+  & Submit, assign, resolve, close; append-only history
+  & \texttt{ComplaintService}, \texttt{ComplaintRules} \\
+Events
+  & Create/browse events; register; capacity and deadline; attendance
+  & \texttt{EventService}, \texttt{EventRules} \\
+Analytics and audit
+  & Live COUNT/GROUP BY charts, CSV export, audit log viewer
+  & \texttt{AnalyticsService}, \texttt{CsvExportService}, \texttt{AuditService} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.8em}
+\noindent\textbf{Role-based access}
+
+\begin{tabularx}{\textwidth}{L{3.2cm} X X X}
+\toprule
+\textbf{Module} & \textbf{Administrator} & \textbf{Faculty} & \textbf{Student} \\
+\midrule
+Users / departments & Full CRUD, create faculty/admin, deactivate
+  & Directory / own profile & Self-register, own profile \\
+Resource booking & Manage resources; approve or reject
+  & Request and track slots & Request and track slots \\
+Complaints & Assign and close
+  & Submit; move assigned tickets to resolved
+  & Submit; watch the timeline \\
+Events & Create all events; attendance
+  & Department events; attendance
+  & Browse and register \\
+Analytics / audit & Campus KPIs, CSV, audit log
+  & Department / assigned-work summaries
+  & Personal bookings, tickets, events \\
+\bottomrule
+\end{tabularx}
+
+\section{Database Design}
+
+Database name: \texttt{campusos\_db} (MySQL 8.0, InnoDB, utf8mb4).
+
+\begin{tabularx}{\textwidth}{L{3.4cm} L{2.4cm} X}
+\toprule
+\textbf{Table} & \textbf{Primary key} & \textbf{Purpose} \\
+\midrule
+\texttt{departments} & \texttt{department\_id} & Academic / admin departments; unique name and code. \\
+\texttt{users} & \texttt{user\_id} & Admin, faculty and student accounts; BCrypt hash; unique email and identifier; \texttt{is\_active} soft-delete. \\
+\texttt{resources} & \texttt{resource\_id} & Bookable rooms, labs, halls and equipment; row-lock target during booking. \\
+\texttt{bookings} & \texttt{booking\_id} & Time-slot requests with date, start/end, purpose and status. \\
+\texttt{complaints} & \texttt{complaint\_id} & Submitted issues, priority, assignee and lifecycle status. \\
+\texttt{complaint\_updates} & \texttt{update\_id} & Append-only history of status changes and remarks. \\
+\texttt{events} & \texttt{event\_id} & Venue, schedule, registration deadline and capacity. \\
+\texttt{event\_registrations} & \texttt{registration\_id} & Unique (\texttt{event\_id}, \texttt{user\_id}); attendance flag. \\
+\texttt{audit\_logs} & \texttt{audit\_id} & Immutable record of important actions. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.6em}
+\noindent Selected column constraints:
+
+\begin{tabularx}{\textwidth}{L{3.4cm} L{4.6cm} X}
+\toprule
+\textbf{Table} & \textbf{Column} & \textbf{Constraint} \\
+\midrule
+\texttt{users} & \texttt{email} & UNIQUE, NOT NULL \\
+\texttt{users} & \texttt{password\_hash} & NOT NULL (BCrypt, 72 chars) \\
+\texttt{users} & \texttt{role} & ENUM ADMIN / FACULTY / STUDENT \\
+\texttt{bookings} & \texttt{start\_time}, \texttt{end\_time} & CHECK (\texttt{start\_time < end\_time}) \\
+\texttt{bookings} & \texttt{status} & ENUM PENDING / APPROVED / REJECTED / CANCELLED / COMPLETED \\
+\texttt{complaints} & \texttt{status} & ENUM SUBMITTED / ASSIGNED / IN\_PROGRESS / RESOLVED / CLOSED \\
+\texttt{events} & times & CHECK end after start; deadline on or before start \\
+\texttt{event\_registrations} & (\texttt{event\_id}, \texttt{user\_id}) & UNIQUE \\
+\bottomrule
+\end{tabularx}
+
+\section{Java Concepts Applied}
+
+\begin{tabularx}{\textwidth}{L{4.2cm} X}
+\toprule
+\textbf{Concept} & \textbf{Where it is used} \\
+\midrule
+Encapsulation & Private fields with getters/setters in model classes (\texttt{User}, \texttt{Booking}, \texttt{Complaint}, \texttt{Event}). \\
+Abstraction / interface & Functional JDBC contracts in \texttt{Db.SqlFunction}; service APIs hide SQL from controllers. \\
+Inheritance & Typed exception hierarchy under \texttt{CampusOSException}; JavaFX \texttt{Application} in \texttt{Main}. \\
+Enums & \texttt{Role}, \texttt{BookingStatus}, \texttt{ComplaintStatus}, \texttt{EventStatus} and related enumerations. \\
+Exception handling & Checked SQL wrapped as domain exceptions; UI shows a dialog instead of a stack trace. \\
+Collections & \texttt{List} results from DAOs; JavaFX \texttt{ObservableList} for tables. \\
+Event handling & JavaFX controllers bound from FXML; button and table actions. \\
+JDBC & \texttt{Connection}, \texttt{PreparedStatement}, \texttt{ResultSet}, generated keys, transactions. \\
+Concurrency & \texttt{Bg} worker threads; InnoDB row locks for bookings and event seats. \\
+Testing & JUnit 5 tests for hashing, overlap math, complaint transitions, event rules and validation. \\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+
+% ===========================================================================
+\chapter{Source Code}
+
+The project is a Maven module that compiles with JDK 21. MySQL Connector/J,
+JavaFX and jBCrypt come from \texttt{pom.xml}. The public repository layout is:
+
+\begin{lstlisting}[style=plaincode,caption={Project structure}]
+campusos/
+├── pom.xml
+├── config/db.properties.example
+├── database/schema.sql
+├── database/sample_data.sql
+├── docs/
+├── src/main/java/com/campusos/
+│   ├── Launcher.java
+│   ├── Main.java
+│   ├── config/          DatabaseConfig
+│   ├── controller/      JavaFX controllers
+│   ├── dao/             Db, Sql, DAO classes
+│   ├── exception/
+│   ├── model/
+│   ├── security/        PasswordHasher
+│   ├── service/         Services + BookingRules / ComplaintRules / EventRules
+│   ├── session/
+│   ├── tool/            AdminBootstrap
+│   ├── ui/
+│   ├── util/            Bg, Alerts, CsvUtil
+│   └── validation/
+├── src/main/resources/fxml/   screens and dialogs
+├── src/main/resources/css/app.css
+└── src/test/java/com/campusos/
+\end{lstlisting}
+
+\subsection*{How to run}
+
+\begin{enumerate}
+  \item Install JDK 21, Maven 3.9+ and MySQL 8.0.
+  \item Run \texttt{database/schema.sql} in MySQL to create
+        \texttt{campusos\_db}. Optionally load \texttt{sample\_data.sql}.
+  \item Copy \texttt{config/db.properties.example} to
+        \texttt{config/db.properties} and set the URL, username and password.
+  \item Create the first administrator (there is no default admin):
+\begin{lstlisting}[style=plaincode]
+mvn compile exec:java -Dexec.mainClass=com.campusos.tool.AdminBootstrap
+\end{lstlisting}
+  \item Compile and launch:
+\begin{lstlisting}[style=plaincode]
+mvn clean compile
+mvn javafx:run
+\end{lstlisting}
+  \item Tests: \texttt{mvn test}. Unit tests do not need MySQL. Integration
+        tests run when \texttt{config/db.properties} is present.
+\end{enumerate}
+
+The listings below are the files that carry the architecture: schema,
+transaction helper, password hashing, booking overlap, complaint lifecycle,
+login, background threading and the JavaFX entry point. Remaining controllers
+and DAOs follow the same pattern.
+
+\section{schema.sql (core tables)}
+
+\begin{lstlisting}[style=sqlcode,caption={database/schema.sql -- bookings, complaint history, event seats}]
+CREATE DATABASE IF NOT EXISTS campusos_db
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE campusos_db;
+
+CREATE TABLE bookings (
+  booking_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  resource_id  INT UNSIGNED NOT NULL,
+  user_id      INT UNSIGNED NOT NULL,
+  booking_date DATE         NOT NULL,
+  start_time   TIME         NOT NULL,
+  end_time     TIME         NOT NULL,
+  purpose      VARCHAR(255) NOT NULL,
+  status ENUM('PENDING','APPROVED','REJECTED','CANCELLED','COMPLETED')
+               NOT NULL DEFAULT 'PENDING',
+  PRIMARY KEY (booking_id),
+  CONSTRAINT fk_bookings_resource FOREIGN KEY (resource_id)
+    REFERENCES resources (resource_id),
+  CONSTRAINT fk_bookings_user FOREIGN KEY (user_id)
+    REFERENCES users (user_id),
+  CONSTRAINT chk_booking_time_order CHECK (start_time < end_time)
+) ENGINE = InnoDB;
+
+CREATE TABLE complaint_updates (
+  update_id       INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  complaint_id    INT UNSIGNED NOT NULL,
+  updated_by      INT UNSIGNED NOT NULL,
+  previous_status ENUM('SUBMITTED','ASSIGNED','IN_PROGRESS','RESOLVED','CLOSED'),
+  new_status      ENUM('SUBMITTED','ASSIGNED','IN_PROGRESS','RESOLVED','CLOSED') NOT NULL,
+  remarks         VARCHAR(500) NOT NULL,
+  created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (update_id)
+) ENGINE = InnoDB;
+
+CREATE TABLE event_registrations (
+  registration_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  event_id        INT UNSIGNED NOT NULL,
+  user_id         INT UNSIGNED NOT NULL,
+  status ENUM('REGISTERED','CANCELLED','ATTENDED') NOT NULL DEFAULT 'REGISTERED',
+  PRIMARY KEY (registration_id),
+  UNIQUE KEY uk_event_user (event_id, user_id)
+) ENGINE = InnoDB;
+\end{lstlisting}
+
+\section{Db.java}
+
+\begin{lstlisting}[caption={src/main/java/com/campusos/dao/Db.java}]
+package com.campusos.dao;
+
+import com.campusos.config.DatabaseConfig;
+import com.campusos.exception.DataAccessException;
+import java.sql.Connection;
+import java.sql.SQLException;
+
+public final class Db {
+    private Db() { }
+
+    @FunctionalInterface
+    public interface SqlFunction<T> {
+        T apply(Connection connection) throws SQLException;
+    }
+
+    public static <T> T withConnection(SqlFunction<T> work) {
+        try (Connection conn = DatabaseConfig.get().newConnection()) {
+            return work.apply(conn);
+        } catch (SQLException e) {
+            throw new DataAccessException("Database error: " + e.getMessage(), e);
+        }
+    }
+
+    public static <T> T withTransaction(SqlFunction<T> work) {
+        try (Connection conn = DatabaseConfig.get().newConnection()) {
+            boolean oldAutoCommit = conn.getAutoCommit();
+            conn.setAutoCommit(false);
+            try {
+                T result = work.apply(conn);
+                conn.commit();
+                return result;
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                if (e instanceof RuntimeException re) throw re;
+                throw new DataAccessException(
+                        "Transaction rolled back: " + e.getMessage(), e);
+            } finally {
+                conn.setAutoCommit(oldAutoCommit);
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Database error: " + e.getMessage(), e);
+        }
+    }
+}
+\end{lstlisting}
+
+\section{PasswordHasher.java}
+
+\begin{lstlisting}[caption={src/main/java/com/campusos/security/PasswordHasher.java}]
+package com.campusos.security;
+
+import org.mindrot.jbcrypt.BCrypt;
+
+public final class PasswordHasher {
+    private static final int LOG_ROUNDS = 12;
+    private PasswordHasher() { }
+
+    public static String hash(String plainPassword) {
+        if (plainPassword == null || plainPassword.isEmpty()) {
+            throw new IllegalArgumentException("Password must not be empty");
+        }
+        return BCrypt.hashpw(plainPassword, BCrypt.gensalt(LOG_ROUNDS));
+    }
+
+    public static boolean verify(String plainPassword, String storedHash) {
+        if (plainPassword == null || storedHash == null || storedHash.isEmpty()) {
+            return false;
+        }
+        try {
+            return BCrypt.checkpw(plainPassword, storedHash);
+        } catch (IllegalArgumentException malformedHash) {
+            return false;
+        }
+    }
+}
+\end{lstlisting}
+
+\section{BookingRules.java}
+
+\begin{lstlisting}[caption={src/main/java/com/campusos/service/BookingRules.java (overlap and transitions)}]
+package com.campusos.service;
+
+import com.campusos.model.BookingStatus;
+import java.time.LocalTime;
+
+public final class BookingRules {
+    private BookingRules() { }
+
+    /** newStart < existingEnd AND newEnd > existingStart. Touching slots are allowed. */
+    public static boolean overlaps(LocalTime newStart, LocalTime newEnd,
+                                   LocalTime existingStart, LocalTime existingEnd) {
+        return newStart.isBefore(existingEnd) && newEnd.isAfter(existingStart);
+    }
+
+    public static boolean canTransition(BookingStatus from, BookingStatus to) {
+        return switch (from) {
+            case PENDING -> to == BookingStatus.APPROVED
+                    || to == BookingStatus.REJECTED
+                    || to == BookingStatus.CANCELLED;
+            case APPROVED -> to == BookingStatus.CANCELLED
+                    || to == BookingStatus.COMPLETED;
+            default -> false;
+        };
+    }
+}
+\end{lstlisting}
+
+\section{ComplaintRules.java}
+
+\begin{lstlisting}[caption={src/main/java/com/campusos/service/ComplaintRules.java}]
+package com.campusos.service;
+
+import com.campusos.model.Complaint;
+import com.campusos.model.ComplaintStatus;
+import com.campusos.model.Role;
+import com.campusos.model.User;
+
+public final class ComplaintRules {
+    private ComplaintRules() { }
+
+    public static boolean isValidTransition(ComplaintStatus from, ComplaintStatus to) {
+        return switch (from) {
+            case SUBMITTED   -> to == ComplaintStatus.ASSIGNED;
+            case ASSIGNED    -> to == ComplaintStatus.IN_PROGRESS;
+            case IN_PROGRESS -> to == ComplaintStatus.RESOLVED;
+            case RESOLVED    -> to == ComplaintStatus.CLOSED;
+            case CLOSED      -> false;
+        };
+    }
+
+    public static String check(User actor, Complaint complaint, ComplaintStatus to) {
+        if (!isValidTransition(complaint.getStatus(), to)) {
+            return "Invalid lifecycle transition.";
+        }
+        boolean isAdmin = actor.getRole() == Role.ADMIN;
+        boolean isAssignee = actor.getId().equals(complaint.getAssignedToId());
+        boolean isSubmitter = actor.getId().equals(complaint.getUserId());
+        return switch (to) {
+            case ASSIGNED -> isAdmin ? null : "Only administrators can assign complaints.";
+            case IN_PROGRESS, RESOLVED -> (isAdmin || isAssignee) ? null
+                    : "Only the assigned faculty or an administrator can update this complaint.";
+            case CLOSED -> (isAdmin || isSubmitter) ? null
+                    : "Only the submitter or an administrator can close this complaint.";
+            default -> "A complaint cannot go back to Submitted.";
+        };
+    }
+}
+\end{lstlisting}
+
+\section{BookingService.java (transactional request)}
+
+\begin{lstlisting}[caption={src/main/java/com/campusos/service/BookingService.java -- requestBooking}]
+public Booking requestBooking(Session session, long resourceId, LocalDate date,
+                              LocalTime start, LocalTime end, String purpose) {
+    if (!BookingRules.canRequest(session.currentUser())) {
+        throw new AuthorizationException(
+                "Only students and faculty can submit booking requests.");
+    }
+    String windowError = BookingRules.validateWindow(date, start, end, LocalDate.now());
+    // ... field validation omitted ...
+
+    Db.withTransactionVoid(conn -> {
+        Resource resource = resourceDAO.findByIdForUpdate(conn, resourceId);
+        if (resource == null) throw new NotFoundException("Resource not found.");
+        List<Booking> conflicts =
+                bookingDAO.findConflicting(conn, resourceId, date, start, end);
+        if (!conflicts.isEmpty()) {
+            throw new BookingConflictException("Time conflict! Choose another slot.");
+        }
+        bookingDAO.insert(conn, booking);
+    });
+    return booking;
+}
+\end{lstlisting}
+
+\texttt{findByIdForUpdate} issues \texttt{SELECT ... FOR UPDATE} on the
+resource row so two students cannot both pass the overlap check for the same
+hall. Event registration uses the same pattern on the event row, plus the
+unique key on \texttt{(event\_id, user\_id)}.
+
+\section{AuthService.java}
+
+\begin{lstlisting}[caption={src/main/java/com/campusos/service/AuthService.java -- login}]
+public Session login(String email, String password) {
+    Validator.nonBlank(errors, email, "Email");
+    Validator.nonBlank(errors, password, "Password");
+    Validator.check(errors);
+
+    User user = Db.withConnection(conn ->
+            userDAO.findByEmail(conn, email.trim().toLowerCase()));
+
+    if (user == null || !PasswordHasher.verify(password, user.getPasswordHash())) {
+        throw new AuthenticationException("Invalid email or password.");
+    }
+    if (!user.isActive()) {
+        throw new AuthenticationException("This account has been deactivated.");
+    }
+    Session session = new Session();
+    session.login(user);
+    return session;
+}
+\end{lstlisting}
+
+\section{Bg.java}
+
+\begin{lstlisting}[caption={src/main/java/com/campusos/util/Bg.java}]
+package com.campusos.util;
+
+import javafx.concurrent.Task;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
+
+public final class Bg {
+    private Bg() { }
+
+    public static <T> void run(Callable<T> work, Consumer<T> onSuccess,
+                               Consumer<Throwable> onError) {
+        Task<T> task = new Task<>() {
+            @Override protected T call() throws Exception { return work.call(); }
+        };
+        task.setOnSucceeded(e -> onSuccess.accept(task.getValue()));
+        task.setOnFailed(e -> {
+            if (onError != null) onError.accept(task.getException());
+            else Alerts.error("Operation failed", task.getException());
+        });
+        Thread worker = new Thread(task, "campusos-worker");
+        worker.setDaemon(true);
+        worker.start();
+    }
+}
+\end{lstlisting}
+
+\section{Launcher.java and Main.java}
+
+\begin{lstlisting}[caption={src/main/java/com/campusos/Launcher.java}]
+package com.campusos;
+
+import javafx.application.Application;
+
+public class Launcher {
+    public static void main(String[] args) {
+        Application.launch(Main.class, args);
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={src/main/java/com/campusos/Main.java (startup)}]
+public class Main extends Application {
+    @Override
+    public void start(Stage stage) {
+        DatabaseConfig.get();   // fail fast if db.properties is missing
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
+        Parent root = loader.load();
+        Scene scene = new Scene(root, 440, 560);
+        scene.getStylesheets().add(CSS);
+        stage.setTitle("CampusOS - Sign in");
+        stage.setScene(scene);
+        stage.show();
+        loader.<LoginController>getController().setStage(stage);
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
+\end{lstlisting}
+
+\clearpage
+
+% ===========================================================================
+\chapter{Output Screenshots}
+
+Run the application and replace each placeholder with a screenshot (save the
+PNG next to this \texttt{.tex} file using the name in the box). Keep the
+figure captions.
+
+\figshot{fig:login}{login.png}{Login screen}
+\figshot{fig:register}{register.png}{Student self-registration}
+\figshot{fig:dash-admin}{dashboard-admin.png}{Administrator dashboard with live SQL KPIs}
+\figshot{fig:dash-faculty}{dashboard-faculty.png}{Faculty dashboard}
+\figshot{fig:dash-student}{dashboard-student.png}{Student dashboard}
+\figshot{fig:users}{users.png}{User and department management}
+\figshot{fig:booking}{booking-form.png}{Resource catalogue and time-slot booking form}
+\figshot{fig:conflict}{booking-conflict.png}{Conflict-free booking validation and approval queue}
+\figshot{fig:complaints}{complaints.png}{Complaint management and lifecycle transitions}
+\figshot{fig:history}{complaint-history.png}{Append-only complaint updates history}
+\figshot{fig:events}{events.png}{Campus events directory and smart registration}
+\figshot{fig:analytics}{analytics.png}{Live analytics charts and CSV export}
+\figshot{fig:audit}{audit-logs.png}{Audit logs}
+\figshot{fig:junit}{junit.png}{JUnit 5 test execution results}
+
+\clearpage
+
+% ===========================================================================
+\chapter{Java Certification Certificates}
+
+Each team member attaches the certificate of the Java course they completed
+(for example Coursera Advanced Java Concepts, NPTEL Programming in Java,
+Oracle Java Foundations or Infosys Springboard). Fill in the table, then
+insert one certificate image per member below it.
+
+\begin{tabularx}{\textwidth}{C{1.1cm} L{2.8cm} L{3.2cm} L{2.4cm} L{2.4cm} X}
+\toprule
+\textbf{S.\ No.} & \textbf{Member} & \textbf{Certification} & \textbf{Issued by} & \textbf{Date} & \textbf{Certificate ID} \\
+\midrule
+1 & \memberone   & [Course name] & [Platform] & [DD-MM-YYYY] & [ID] \\
+2 & \membertwo   & [Course name] & [Platform] & [DD-MM-YYYY] & [ID] \\
+3 & \memberthree & [Course name] & [Platform] & [DD-MM-YYYY] & [ID] \\
+4 & \memberfour  & [Course name] & [Platform] & [DD-MM-YYYY] & [ID] \\
+5 & \memberfive  & [Course name] & [Platform] & [DD-MM-YYYY] & [ID] \\
+\bottomrule
+\end{tabularx}
+
+\figshot{cert:1}{certificate-1.png}{Certificate 5.1: \memberone}
+\figshot{cert:2}{certificate-2.png}{Certificate 5.2: \membertwo}
+\figshot{cert:3}{certificate-3.png}{Certificate 5.3: \memberthree}
+\figshot{cert:4}{certificate-4.png}{Certificate 5.4: \memberfour}
+\figshot{cert:5}{certificate-5.png}{Certificate 5.5: \memberfive}
+
+\clearpage
+
+% ===========================================================================
+\chapter*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+\thispagestyle{fancy}
+
+CampusOS replaces scattered campus records with one JavaFX desktop application
+backed by MySQL. Administrators, faculty and students share the same database
+but see different screens. Bookings cannot overlap, complaints keep a full
+history, and event seats cannot be given out twice, because those checks run
+inside InnoDB transactions with row locks. Passwords are stored as BCrypt
+hashes, SQL uses prepared statements, and the UI stays responsive because JDBC
+never runs on the JavaFX application thread.
+
+The project gave the team practice with OOP, JDBC, exception handling,
+event-driven GUI programming, layered design and JUnit. Splitting the work
+into presentation, service and DAO layers let each member build and test one
+part independently.
+
+\textbf{Future enhancements:} a web client (Spring Boot), email or SMS
+notifications for booking decisions and complaint updates, a mobile view for
+students, timetable clash checks against class schedules, file attachments on
+complaints, and finer department-level permissions.
+
+\end{document}
